@@ -2,12 +2,13 @@
   <div v-if="showThreeNetDetails && hasThreeNetDetails" :class="['three-net-panel', { 'three-net-panel-ring': variant === 'ring' }]">
     <div class="three-net-columns">
       <div class="three-net-column" aria-label="Ping">
+        <span class="server-card-network-label">{{ trans.latencyMonitor }}</span>
         <div class="three-net-row" v-for="row in threeNetDetails" :key="'ping-' + row.key">
           <div class="three-net-head">
             <span class="three-net-name">{{ row.label }}</span>
             <strong class="three-net-value" :style="{ color: getPingColor(row.latestPing) }">{{ formatPingValue(row.latestPing) }}</strong>
           </div>
-          <div class="three-net-buckets">
+          <div v-if="row.hasSamples" class="three-net-buckets">
             <span
               v-for="(point, index) in row.points"
               :key="index"
@@ -20,11 +21,12 @@
         </div>
       </div>
       <div class="three-net-column" aria-label="Loss">
+        <span class="server-card-network-label">{{ trans.packetLoss }}</span>
         <div class="three-net-row" v-for="row in threeNetDetails" :key="'loss-' + row.key">
           <div class="three-net-head three-net-head-loss">
             <strong class="three-net-value" :style="{ color: getLossColor(row.averageLoss) }">{{ formatLossValue(row.averageLoss) }}</strong>
           </div>
-          <div class="three-net-buckets">
+          <div v-if="row.hasSamples" class="three-net-buckets">
             <span
               v-for="(point, index) in row.points"
               :key="index"
@@ -40,13 +42,13 @@
   </div>
   <div v-else-if="showPingFallback && hasPingData" :class="variant === 'ring' ? 'server-card-ping-row' : 'ping-panel'">
     <template v-if="variant === 'ring'">
-      <span class="server-card-ping-chip" v-for="p in pingList.filter(x => x.value !== 0).slice(0, 4)" :key="p.label">
+      <span class="server-card-ping-chip" v-for="p in pingList.slice(0, 4)" :key="p.label">
         <span class="server-card-ping-label">{{ p.label }}</span>
         <span class="server-card-ping-val" :style="{ color: getPingColor(p.value) }">{{ isPingValid(p.value) ? p.value + 'ms' : timeoutText }}</span>
       </span>
     </template>
     <template v-else>
-      <div class="ping-item" v-for="p in pingList.filter(x => x.value !== 0).slice(0, 4)" :key="p.label">
+      <div class="ping-item" v-for="p in pingList.slice(0, 4)" :key="p.label">
         <span class="ping-label">{{ p.label }}</span>
         <span class="ping-value" :style="{ color: getPingColor(p.value) }">{{ !isPingValid(p.value) ? timeoutText : p.value + 'ms' }}</span>
       </div>
@@ -55,6 +57,9 @@
 </template>
 
 <script setup>
+import { useTranslation } from '../utils/i18n.js'
+const trans = useTranslation()
+
 defineProps({
   variant: {
     type: String,

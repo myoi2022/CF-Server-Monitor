@@ -442,6 +442,8 @@ export default {
   turnstileTip: 'Cloudflare Turnstile 提供机器人保护。从 Cloudflare 控制台获取密钥。',
   jwtSettings: 'JWT 设置',
   jwtSecret: 'JWT 密钥',
+  trafficRemaining: '剩余流量',
+  cores: '核',
   monthlyTraffic: '月流量',
   monthlyTrafficLimit: '月流量限制',
   trafficResetDay: '流量重置日',

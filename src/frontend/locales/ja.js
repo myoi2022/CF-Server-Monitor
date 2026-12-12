@@ -442,6 +442,8 @@ export default {
   turnstileTip: 'Cloudflare Turnstile はボット対策を提供します。キーは Cloudflare ダッシュボードから取得してください。',
   jwtSettings: 'JWT 設定',
   jwtSecret: 'JWT Secret',
+  trafficRemaining: '残り転送量',
+  cores: 'コア',
   monthlyTraffic: '月間トラフィック',
   monthlyTrafficLimit: 'トラフィック上限',
   trafficResetDay: 'トラフィックリセット日',

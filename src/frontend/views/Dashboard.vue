@@ -165,7 +165,7 @@
           <div class="group-header" :data-group="group.name">
             <span class="prompt-sign">#</span> {{ group.name }} <span class="group-count">[{{ group.servers.length }}]</span>
           </div>
-          <div class="servers-grid">
+          <div class="servers-grid" :class="{ 'servers-grid-ring': currentView === 'ring' }">
             <component
               :is="currentCardComponent"
               v-for="server in group.servers"

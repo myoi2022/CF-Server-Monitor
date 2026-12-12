@@ -442,6 +442,8 @@ export default {
   turnstileTip: 'Cloudflare Turnstile provides bot protection. Get keys from Cloudflare Dashboard.',
   jwtSettings: 'JWT Settings',
   jwtSecret: 'JWT Secret',
+  trafficRemaining: 'Remaining traffic',
+  cores: 'cores',
   monthlyTraffic: 'Monthly Traffic',
   monthlyTrafficLimit: 'Traffic Limit',
   trafficResetDay: 'Traffic Reset Day',

@@ -442,6 +442,8 @@ export default {
   turnstileTip: 'Cloudflare Turnstile menyediakan perlindungan bot. Dapatkan key dari Cloudflare Dashboard.',
   jwtSettings: 'Pengaturan JWT',
   jwtSecret: 'JWT Secret',
+  trafficRemaining: 'Sisa lalu lintas',
+  cores: 'inti',
   monthlyTraffic: 'Trafik Bulanan',
   monthlyTrafficLimit: 'Batas Trafik',
   trafficResetDay: 'Hari Reset Trafik',

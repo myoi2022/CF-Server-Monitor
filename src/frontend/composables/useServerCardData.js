@@ -1,4 +1,5 @@
 import { computed } from 'vue'
+import { hasMetric } from '../utils/cardMetrics.js'
 import { formatBytes, getFlagRegionCode, isServerOnline } from '../utils/api'
 import { getPublicAssetUrl } from '../utils/config'
 import { currentLang, useTranslation } from '../utils/i18n'
@@ -46,8 +47,8 @@ const normalizeProbeMetricValue = (value) => {
 }
 
 const formatPercentValue = (value) => {
+  if (!hasMetric(value)) return '--'
   const number = Number(value)
-  if (!Number.isFinite(number)) return '--'
   return `${Number.isInteger(number) ? number : number.toFixed(1)}%`
 }
 
@@ -274,19 +275,12 @@ export function useServerCardData(props) {
 
   const roundedPercent = (value) => Math.round(clampPercent(value))
 
-  const isPingValid = (ping) => {
-    if (isPingDisabled(ping)) return false
-    if (ping === null || ping === undefined || ping === '' || ping === '0') {
-      return false
-    }
-    const val = parseInt(ping)
-    return val > 0
-  }
+  const isPingValid = (ping) => hasMetric(ping)
 
   const isPingDisabled = (ping) => ping === false || ping === 'false'
 
   const getPingColor = (ping) => {
-    if (!isPingValid(ping)) return 'var(--accent-red)'
+    if (!isPingValid(ping)) return ping === null ? 'var(--accent-red)' : 'var(--text-secondary)'
     const val = parseInt(ping)
     if (val < PING.GOOD_THRESHOLD) return 'var(--accent-green)'
     if (val < PING.WARNING_THRESHOLD) return 'var(--accent-blue)'
@@ -296,14 +290,14 @@ export function useServerCardData(props) {
 
   const getLossColor = (loss) => {
     const value = normalizeProbeMetricValue(loss)
-    if (value === null || value === false) return 'rgba(255, 255, 255, 0.08)'
+    if (value === null || value === false) return 'var(--text-secondary)'
     if (value <= 0) return 'var(--accent-green)'
     if (value < 5) return 'var(--accent-blue)'
     if (value < 20) return 'var(--accent-yellow)'
     return 'var(--accent-red)'
   }
 
-  const formatPingValue = (value) => isPingValid(value) ? `${Math.round(Number(value))}ms` : trans.value.timeout
+  const formatPingValue = (value) => isPingValid(value) ? `${Math.round(Number(value))}ms` : (value === null ? trans.value.timeout : '--')
   const formatLossValue = (value) => formatPercentValue(normalizeProbeMetricValue(value))
   const noSampleText = computed(() => trans.value.noSamples)
 
@@ -351,7 +345,8 @@ export function useServerCardData(props) {
       if (series[index].value !== null && series[index].value !== false) return series[index].value
     }
     const value = normalizeProbeMetricValue(fallback)
-    return value === false ? null : value
+    if (fallback === undefined && series.some(point => point.value === null)) return null
+    return fallback === undefined || value === false ? undefined : value
   }
 
   const getAverageSeriesValue = (series, fallback) => {
@@ -430,6 +425,7 @@ export function useServerCardData(props) {
       label,
       latestPing: getLatestSeriesValue(pingSeries, props.server[def.pingField]),
       averageLoss: getAverageSeriesValue(lossSeries, props.server[def.lossField]),
+      hasSamples: pingSeries.length > 0 || lossSeries.length > 0,
       title: hasMeasuredPoint ? '' : `${label} ${trans.value.offline}`,
       points
     }
@@ -458,7 +454,7 @@ export function useServerCardData(props) {
     { label: props.server.node_2_name || 'Node 2', value: props.server.ping_node_2 },
     { label: props.server.node_3_name || 'Node 3', value: props.server.ping_node_3 },
     { label: props.server.node_4_name || 'Node 4', value: props.server.ping_node_4 }
-  ].filter(ping => !isPingDisabled(ping.value)))
+  ].filter(ping => ping.value !== undefined && ping.value !== '' && !isPingDisabled(ping.value)))
 
   const hasPingData = computed(() => pingList.value.length > 0)
 

@@ -442,6 +442,8 @@ export default {
   turnstileTip: 'Cloudflare Turnstile fournit une protection anti-robots. Obtenez les clés dans le tableau de bord Cloudflare.',
   jwtSettings: 'Paramètres JWT',
   jwtSecret: 'Secret JWT',
+  trafficRemaining: 'Trafic restant',
+  cores: 'cœurs',
   monthlyTraffic: 'Trafic mensuel',
   monthlyTrafficLimit: 'Limite de trafic',
   trafficResetDay: 'Jour de réinitialisation',

@@ -1309,21 +1309,23 @@ body::before {
 }
 
 .server-card.server-card-ring {
-    --ring-card-title-size: 13px;
+    --ring-card-title-size: 16px;
     --ring-card-meta-size: 12px;
     --ring-card-icon-size: 20px;
     --ring-card-percent-size: 22px;
     --ring-card-label-size: 14px;
-    --ring-card-subtext-size: 10px;
+    --ring-card-subtext-size: 12px;
     --ring-card-network-label-size: 13px;
     --ring-card-network-value-size: 12px;
     display: flex;
     flex-direction: column;
     gap: 0;
-    padding: 14px;
-    border-radius: 8px;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0.006) 30%, rgba(0, 0, 0, 0.02) 100%), var(--bg-secondary);
-    border-color: rgba(255, 255, 255, 0.15);
+    min-width: 0;
+    padding: 20px;
+    border-radius: 12px;
+    background: var(--bg-card);
+    border-color: var(--border-active);
+    font-variant-numeric: tabular-nums;
 }
 
 .server-card.server-card-ring:hover {
@@ -1352,7 +1354,7 @@ body::before {
 .metric-ring-chart {
     position: relative;
     width: 100%;
-    max-width: 128px;
+    max-width: 92px;
     aspect-ratio: 1;
     display: flex;
     align-items: center;
@@ -1452,9 +1454,8 @@ body::before {
     margin-top: 16px;
     padding: 12px;
     border-radius: 8px;
-    background: rgba(255, 255, 255, 0.02);
-    border: 1px solid rgba(255, 255, 255, 0.04);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.02);
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
 }
 
 .server-card-network-row {
@@ -1521,7 +1522,6 @@ body::before {
     border-radius: 999px;
     background: var(--border-color);
     overflow: hidden;
-    opacity: .6;
 }
 
 .server-card-limit-fill {
@@ -1529,6 +1529,41 @@ body::before {
     border-radius: 999px;
     background: var(--accent-blue);
     transition: width 0.18s ease;
+}
+
+/* 环形卡片的明细区沿用主题变量，深浅色和自定义配色同步生效。 */
+.server-card-ring .server-card-header { gap: 12px; }
+.server-card-ring .server-identity { min-width: 0; flex-wrap: wrap; }
+.server-card-ring .server-name { font-size: var(--ring-card-title-size); overflow-wrap: anywhere; text-wrap: balance; }
+.server-card-ring .status-label { flex-shrink: 0; font-size: 12px; }
+.server-card-ring .server-meta, .server-card-ring .card-meta { flex-wrap: wrap; gap: 8px 12px; }
+.server-card-ring .server-meta { margin-bottom: 0; }
+.server-card-region { color: var(--text-secondary); font-size: 12px; }
+.server-card-ring .server-card-limit-header { flex-wrap: wrap; }
+.server-card-ring .server-card-network-row { flex-wrap: wrap; gap: 6px 12px; }
+.server-card-ring .server-card-network-label { flex-shrink: 0; }
+.server-card-ring .server-card-limit-header strong { color: var(--text-primary); font-size: 16px; }
+.server-card-limit-caption { margin: 8px 0 0; font-size: 11px; }
+.server-card-monthly-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 12px 0; border-top: 1px solid var(--border-color); }
+.server-card-monthly-grid > div { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.server-card-monthly-grid span { color: var(--text-secondary); font-size: 12px; }
+.server-card-monthly-grid strong { font-size: 17px; overflow-wrap: anywhere; }
+.server-card-connections, .server-card-uptime { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; color: var(--text-secondary); font-size: 12px; }
+.server-card-connections { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--border-color); }
+.server-card-connections strong, .server-card-uptime strong { color: var(--text-primary); font-weight: 600; }
+.server-card-uptime { margin-top: 12px; }
+.server-card-ring:focus-visible { outline: 2px solid var(--icon-color); outline-offset: 4px; }
+.server-card-ring .server-card-ping-row { flex-wrap: wrap; }
+@media (max-width: 480px) {
+    .server-card.server-card-ring { padding: 14px; }
+    .server-card-ring .server-card-network-row { flex-wrap: wrap; gap: 6px; }
+    .server-card-ring .server-card-network-values { gap: 8px; }
+    .server-card-ring .server-card-network-panel { padding: 10px; }
+    .server-card-ring .metric-ring-subtext { overflow-wrap: anywhere; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .server-card-ring, .server-card-ring .metric-ring-chart, .server-card-ring .server-card-limit-fill { transition: none; }
+    .server-card-ring:hover { transform: none; }
 }
 
 /* Ping row — ring card */
@@ -1998,6 +2033,13 @@ body::before {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
     gap: 12px;
+}
+
+/* 环形监控卡固定双栏；条形、表格和地图保持原有布局。 */
+.servers-grid.servers-grid-ring { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.servers-grid-ring > .server-card { contain-intrinsic-size: 0 760px; }
+@media (max-width: 900px) {
+    .servers-grid.servers-grid-ring { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* Skip layout and paint work for cards outside the viewport. */
