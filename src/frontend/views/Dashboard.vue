@@ -380,6 +380,7 @@ import OsIcon from '../components/OsIcon.vue'
 import LiveConnectionTimeoutModal from '../components/LiveConnectionTimeoutModal.vue'
 import { fetchConfig, fetchServersAll, fetchServersAllWithProgress, formatBytes, createLiveSocket, getFlagRegionCode, isServerOnline, normalizeLiveSocketTimeoutMinutes } from '../utils/api.js'
 import { calcTrafficUsagePercent, getUsageColor } from '../composables/useServerCardData'
+import { useMonthlyTraffic } from '../composables/useMonthlyTraffic'
 import { getTitle, hasMultipleApiBases, getApiBases, getPublicAssetUrl } from '../utils/config'
 import { currentLang, useTranslation } from '../utils/i18n.js'
 import { TIME, DEFAULT_SITE_TITLE, STORAGE, LATENCY_WINDOW } from '../utils/constants'
@@ -1086,6 +1087,11 @@ const refreshData = async () => {
 // -------------------------------------------------------------------------
 let liveSockets = []
 let liveConnectionClosedByUser = false
+const refreshMonthlyTraffic = useMonthlyTraffic(
+  () => servers.value,
+  async options => (await fetchServersAll(options)).servers,
+  () => isLoading.value || showLiveTimeoutModal.value || liveConnectionClosedByUser
+)
 let themeObserver = null
 let timeUpdateInterval = null
 
@@ -1162,6 +1168,7 @@ const closeLiveConnection = () => {
 const continueLiveConnection = () => {
   showLiveTimeoutModal.value = false
   liveConnectionClosedByUser = false
+  refreshMonthlyTraffic()
   if (liveSockets.length === 0) {
     startLiveSocket()
     return

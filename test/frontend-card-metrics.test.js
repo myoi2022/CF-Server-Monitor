@@ -45,6 +45,56 @@ test('超额保留真实百分比，剩余额度最低为零；未设额度不�
   }
 })
 
+test('月流量定时更新、切回补刷，隔离站点并保护实时指标', async t => {
+  const { createServer } = await import('vite')
+  const { createRenderer, h } = await import('vue')
+  const vite = await createServer({ configFile: false, server: { middlewareMode: true, hmr: false }, logLevel: 'silent' })
+  t.after(() => vite.close())
+  const { useMonthlyTraffic } = await vite.ssrLoadModule('/src/frontend/composables/useMonthlyTraffic.js')
+  const doc = new EventTarget()
+  globalThis.document = doc
+  t.after(() => { delete globalThis.document })
+  t.mock.timers.enable({ apis: ['setInterval'] })
+  const server = { id: '1', source: 'a', cpu: 80, net_rx_monthly: GB, net_tx_monthly: GB, traffic_limit: 10 }
+  const other = { ...server, source: 'b' }
+  let paused = false
+  const load = t.mock.fn(async () => [
+    { ...server, cpu: 0, net_rx_monthly: 0, net_tx_monthly: 3 * GB },
+    { ...other, net_tx_monthly: null }
+  ])
+  const renderer = createRenderer({ createElement: () => ({}), insert() {}, remove() {}, parentNode() {}, nextSibling() {} })
+  const app = renderer.createApp({
+    setup() {
+      useMonthlyTraffic(() => [server, other], load, () => paused)
+      return () => h('div')
+    }
+  })
+  app.mount({})
+  t.mock.timers.tick(59_999)
+  assert.equal(load.mock.callCount(), 0)
+  t.mock.timers.tick(1)
+  doc.dispatchEvent(new Event('visibilitychange'))
+  await Promise.resolve()
+  assert.equal(load.mock.callCount(), 1)
+  assert.equal(server.cpu, 80)
+  assert.equal(getCardTraffic(server).remainingBytes, 7 * GB)
+  assert.equal(getCardTraffic(other).usedBytes, 2 * GB)
+  doc.hidden = true
+  t.mock.timers.tick(60_000)
+  doc.hidden = false
+  paused = true
+  doc.dispatchEvent(new Event('visibilitychange'))
+  assert.equal(load.mock.callCount(), 1)
+  paused = false
+  doc.dispatchEvent(new Event('visibilitychange'))
+  await Promise.resolve()
+  assert.equal(load.mock.callCount(), 2)
+  app.unmount()
+  t.mock.timers.tick(60_000)
+  doc.dispatchEvent(new Event('visibilitychange'))
+  assert.equal(load.mock.callCount(), 2)
+})
+
 test('实际 Vue 卡片保留零值、缺失占位、开关和增量更新', async () => {
   const { createServer } = await import('vite')
   const { default: vue } = await import('@vitejs/plugin-vue')

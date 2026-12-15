@@ -284,8 +284,8 @@ export const isServerOnline = (server, now = Date.now()) => {
   return lastUpdated && (now - lastUpdated) < TIME.ONLINE_THRESHOLD_MS
 }
 
-export const fetchServersAll = async () => {
-  const results = await http.getAll('/api/servers')
+export const fetchServersAll = async (options = {}) => {
+  const results = await http.getAll('/api/servers', options)
   const multiSite = hasMultipleApiBases()
   const localTitle = getTitle() || DEFAULT_SITE_TITLE
 
@@ -382,8 +382,8 @@ export const fetchServersAllWithProgress = async (onResult) => {
   return mergedData
 }
 
-export const fetchServerDetail = async (id, apiIndex = 0) => {
-  const result = await http.getByIndex(`/api/server?id=${id}`, apiIndex)
+export const fetchServerDetail = async (id, apiIndex = 0, options = {}) => {
+  const result = await http.getByIndex(`/api/server?id=${id}`, apiIndex, options)
   if (result.error) return null
   return result.data
 }

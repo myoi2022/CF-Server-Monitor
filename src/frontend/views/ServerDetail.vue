@@ -88,11 +88,11 @@
           <span class="sysinfo-label">⚡ {{ trans.realtimeSpeed }}</span>
           <span class="sysinfo-value sysinfo-small">↓ {{ formatBytes(server.net_in_speed) }}/s / ↑ {{ formatBytes(server.net_out_speed) }}/s</span>
         </div>
-        <div class="sysinfo-item" v-if="server.net_rx_monthly">
+        <div class="sysinfo-item" v-if="hasMonthlyTraffic">
           <span class="sysinfo-label">📊 {{ trans.monthlyTraffic }}</span>
           <span class="sysinfo-value sysinfo-small">↓ {{ formatBytes(server.net_rx_monthly) }} / ↑ {{ formatBytes(server.net_tx_monthly) }}</span>
         </div>
-        <div class="sysinfo-item" v-if="server.net_rx_monthly">
+        <div class="sysinfo-item" v-if="hasMonthlyTraffic">
           <span class="sysinfo-label">📦 {{ trans.monthlyTrafficLimit }}</span>
           <span class="sysinfo-value sysinfo-small">
             {{ formatBytes(trafficUsageBytes) }}
@@ -405,6 +405,8 @@ import LiveConnectionTimeoutModal from '../components/LiveConnectionTimeoutModal
 import { fetchServerDetail, fetchAllHistory, fetchConfig, formatBytes, createLiveSocket, getFlagRegionCode, isServerOnline, normalizeLiveSocketTimeoutMinutes } from '../utils/api.js'
 import { isAdminLoggedIn } from '../utils/http'
 import { getTrafficUsageBytes } from '../composables/useServerCardData'
+import { useMonthlyTraffic } from '../composables/useMonthlyTraffic'
+import { hasMetric } from '../utils/cardMetrics.js'
 import { getPublicAssetUrl } from '../utils/config.js'
 import Chart from 'chart.js/auto'
 import { t, useTranslation } from '../utils/i18n'
@@ -792,6 +794,7 @@ const visibleLossStats = computed(() => visibleLossFields.value.map(item => ({
 })).filter(item => item.value !== null))
 
 const trafficUsageBytes = computed(() => getTrafficUsageBytes(server.value))
+const hasMonthlyTraffic = computed(() => hasMetric(server.value.net_rx_monthly) && hasMetric(server.value.net_tx_monthly))
 
 const safeDestroyCharts = () => {
   try {
@@ -1815,6 +1818,11 @@ const goToLogin = () => {
 
 let liveSocket = null
 let liveConnectionClosedByUser = false
+const refreshMonthlyTraffic = useMonthlyTraffic(
+  () => [server.value],
+  async options => [await fetchServerDetail(serverId, apiIndex.value, options)],
+  () => loading.value || showLiveTimeoutModal.value || liveConnectionClosedByUser
+)
 
 const initChartsOnMount = async () => {
   if (isInitializingCharts || chartsReady.value) return
@@ -1859,6 +1867,7 @@ const closeLiveConnection = () => {
 const continueLiveConnection = () => {
   showLiveTimeoutModal.value = false
   liveConnectionClosedByUser = false
+  refreshMonthlyTraffic()
   liveSocket?.reconnect()
 }
 
